@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HomeIQ — Live Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --cream: #faf8f4; --cream2: #f3f0e8; --cream3: #e8e3d8;
+  --ink: #1a1814; --ink2: #3d3a34; --ink3: #7a756c; --ink4: #b0aa9f;
+  --gold: #c9a84c; --gold2: #e8c96e; --gold-bg: #fdf6e3;
+  --green: #2d6a4f; --green-bg: #eaf4ee;
+  --red: #c0392b; --red-bg: #fdf0ee;
+  --blue: #1a5276; --blue-bg: #eaf2f8;
+  --purple: #6b21a8; --purple-bg: #f3e8ff;
+  --border: #ddd8cc; --border2: #ccc6b8;
+  --font: 'Outfit', sans-serif; --serif: 'Playfair Display', serif;
+}
+body { background: var(--cream); color: var(--ink); font-family: var(--font); font-size: 14px; min-height: 100vh; display: flex; flex-direction: column; }
+
+.header { background: var(--ink); color: var(--cream); padding: 0 24px; height: 56px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
+.logo { display: flex; align-items: center; gap: 10px; }
+.logo-mark { width: 28px; height: 28px; background: var(--gold); border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 14px; color: var(--ink); }
+.logo-text { font-family: var(--serif); font-size: 18px; }
+.logo-sub { font-size: 10px; color: rgba(255,255,255,0.4); letter-spacing: 0.08em; }
+.hpills { display: flex; align-items: center; gap: 8px; }
+.hpill { font-size: 11px; padding: 4px 11px; border-radius: 20px; font-weight: 500; }
+.hpill-outline { border: 1px solid rgba(255,255,255,0.15); color: rgba(255,255,255,0.5); }
+.hpill-green { background: rgba(45,106,79,0.3); color: #6fcf97; border: 1px solid rgba(111,207,151,0.25); }
+.hpill-gold { background: var(--gold); color: var(--ink); }
+.pulse { display: inline-block; width: 6px; height: 6px; background: #6fcf97; border-radius: 50%; margin-right: 4px; animation: blink 1.8s ease-in-out infinite; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+.main { display: grid; grid-template-columns: 300px 1fr 360px; flex: 1; height: calc(100vh - 56px); overflow: hidden; }
+
+/* Sidebar */
+.sidebar { border-right: 1px solid var(--border); display: flex; flex-direction: column; background: white; }
+.sidebar-top { padding: 14px 16px; border-bottom: 1px solid var(--border); background: var(--cream); }
+.sidebar-label { font-size: 10px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink4); margin-bottom: 10px; }
+.stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin-bottom: 12px; }
+.stat { background: white; border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; text-align: center; }
+.stat-n { font-size: 20px; font-weight: 600; font-family: var(--serif); line-height: 1; }
+.stat-l { font-size: 10px; color: var(--ink3); margin-top: 2px; }
+.webhook-box { background: var(--ink); border-radius: 8px; padding: 10px 12px; }
+.webhook-label { font-size: 10px; color: rgba(255,255,255,0.4); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 5px; }
+.webhook-url { font-size: 11px; font-family: monospace; color: var(--gold2); word-break: break-all; line-height: 1.6; }
+.webhook-hint { font-size: 10px; color: rgba(255,255,255,0.3); margin-top: 4px; }
+.copy-btn { background: rgba(201,168,76,0.15); border: 1px solid rgba(201,168,76,0.3); color: var(--gold2); font-size: 10px; padding: 4px 10px; border-radius: 4px; cursor: pointer; font-family: var(--font); margin-top: 6px; width: 100%; transition: background 0.15s; }
+.copy-btn:hover { background: rgba(201,168,76,0.25); }
+.email-scroll { flex: 1; overflow-y: auto; }
+.email-item { padding: 12px 16px; border-bottom: 1px solid var(--border); cursor: pointer; transition: background 0.1s; position: relative; }
+.email-item:hover { background: var(--cream); }
+.email-item.active { background: var(--gold-bg); border-left: 3px solid var(--gold); padding-left: 13px; }
+.email-item.flash { animation: flashgreen 1s ease; }
+@keyframes flashgreen { 0%{background:#eaf4ee} 100%{background:white} }
+.e-from { font-weight: 600; font-size: 13px; margin-bottom: 2px; display: flex; justify-content: space-between; align-items: center; }
+.e-subj { font-size: 12px; color: var(--ink2); margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 200px; }
+.e-prev { font-size: 11px; color: var(--ink4); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.e-time { font-size: 10px; color: var(--ink4); }
+.type-tag { font-size: 10px; padding: 2px 7px; border-radius: 3px; font-weight: 500; flex-shrink: 0; }
+.tag-buyer { background: var(--blue-bg); color: var(--blue); }
+.tag-seller { background: var(--green-bg); color: var(--green); }
+.tag-investor { background: var(--purple-bg); color: var(--purple); }
+.tag-market { background: var(--gold-bg); color: #8a6a1a; }
+.tag-referral { background: #fce4ec; color: #880e4f; }
+.tag-other { background: var(--cream2); color: var(--ink3); }
+.unread-dot { width: 7px; height: 7px; background: var(--gold); border-radius: 50%; flex-shrink: 0; }
+.empty-list { padding: 32px 20px; text-align: center; color: var(--ink4); }
+.empty-list-title { font-family: var(--serif); font-size: 15px; color: var(--ink3); margin-bottom: 8px; }
+.empty-list-sub { font-size: 12px; line-height: 1.7; }
+
+/* Detail */
+.detail { display: flex; flex-direction: column; background: white; border-right: 1px solid var(--border); overflow: hidden; }
+.detail-top { padding: 20px 24px 16px; border-bottom: 1px solid var(--border); background: var(--cream); }
+.detail-subject { font-family: var(--serif); font-size: 19px; font-weight: 500; margin-bottom: 8px; line-height: 1.3; }
+.detail-meta { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: var(--ink3); align-items: center; }
+.detail-meta strong { color: var(--ink2); }
+.detail-body { flex: 1; overflow-y: auto; padding: 22px 24px; font-size: 13px; line-height: 1.8; color: var(--ink2); white-space: pre-wrap; }
+.detail-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; gap: 12px; text-align: center; padding: 40px; color: var(--ink4); }
+.detail-empty-icon { width: 48px; height: 48px; border: 1px solid var(--border); border-radius: 12px; background: var(--cream); display: flex; align-items: center; justify-content: center; font-size: 22px; }
+.detail-empty-title { font-family: var(--serif); font-size: 16px; color: var(--ink2); }
+.detail-empty-sub { font-size: 12px; line-height: 1.7; max-width: 240px; }
+
+/* AI Panel */
+.ai-panel { background: var(--cream); overflow-y: auto; display: flex; flex-direction: column; }
+.ai-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; padding: 40px 24px; text-align: center; gap: 12px; color: var(--ink4); }
+.ai-empty-icon { width: 48px; height: 48px; border: 1px solid var(--border); border-radius: 12px; background: white; display: flex; align-items: center; justify-content: center; font-size: 22px; margin-bottom: 4px; }
+.ai-empty-title { font-family: var(--serif); font-size: 16px; color: var(--ink2); }
+.ai-empty-sub { font-size: 12px; line-height: 1.7; max-width: 220px; }
+.ai-section { padding: 14px 16px; border-bottom: 1px solid var(--border); }
+.section-lbl { font-size: 10px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink4); margin-bottom: 10px; }
+.lead-card { background: white; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+.lead-head { background: var(--ink); color: var(--cream); padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; }
+.lead-name { font-family: var(--serif); font-size: 15px; }
+.score-badge { background: var(--gold); color: var(--ink); padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; }
+.lead-body { padding: 12px 14px; }
+.lead-row { display: flex; justify-content: space-between; align-items: flex-start; padding: 5px 0; border-bottom: 1px solid var(--cream2); gap: 10px; }
+.lead-row:last-child { border-bottom: none; }
+.lk { font-size: 11px; color: var(--ink4); font-weight: 500; flex-shrink: 0; min-width: 68px; }
+.lv { font-size: 12px; color: var(--ink); font-weight: 500; text-align: right; line-height: 1.5; }
+.lv.muted { font-weight: 400; color: var(--ink2); }
+.score-track { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--cream2); }
+.score-nums { display: flex; justify-content: space-between; font-size: 11px; color: var(--ink4); margin-bottom: 5px; }
+.score-bar { height: 5px; background: var(--cream2); border-radius: 3px; overflow: hidden; }
+.score-fill { height: 100%; border-radius: 3px; background: var(--gold); transition: width 1s cubic-bezier(0.4,0,0.2,1); }
+.score-fill.med { background: #e8963a; }
+.score-fill.low { background: var(--ink4); }
+.flags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
+.flag { font-size: 10px; padding: 3px 8px; border-radius: 3px; font-weight: 500; }
+.flag-hot { background: var(--red-bg); color: var(--red); }
+.flag-warm { background: var(--gold-bg); color: #8a6a1a; }
+.flag-action { background: var(--green-bg); color: var(--green); }
+.reply-box { background: white; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+.reply-head { padding: 9px 14px; background: var(--cream2); border-bottom: 1px solid var(--border); font-size: 11px; color: var(--ink3); display: flex; justify-content: space-between; }
+.reply-head strong { color: var(--ink2); }
+.reply-body { padding: 12px 14px; font-size: 12px; line-height: 1.8; color: var(--ink2); white-space: pre-wrap; }
+.reply-actions { padding: 10px 14px; border-top: 1px solid var(--border); display: flex; gap: 8px; }
+.rbtn { flex: 1; padding: 8px; border-radius: 6px; font-size: 12px; font-family: var(--font); font-weight: 600; cursor: pointer; transition: all 0.15s; text-align: center; }
+.rbtn-save { background: var(--ink); color: var(--cream); border: none; }
+.rbtn-save:hover { background: var(--ink2); }
+.rbtn-copy { background: white; color: var(--ink3); border: 1px solid var(--border2); }
+.rbtn-copy:hover { border-color: var(--ink2); color: var(--ink2); }
+.source-badge { display: inline-flex; align-items: center; gap: 5px; font-size: 10px; padding: 3px 9px; border-radius: 20px; font-weight: 600; margin-bottom: 10px; background: rgba(83,74,183,0.1); color: #3C3489; border: 1px solid rgba(83,74,183,0.2); }
+.toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(60px); background: var(--ink); color: var(--cream); padding: 10px 20px; border-radius: 8px; font-size: 13px; font-weight: 500; transition: transform 0.3s; z-index: 999; white-space: nowrap; }
+.toast.show { transform: translateX(-50%) translateY(0); }
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">
+    <div class="logo-mark">⌂</div>
+    <div>
+      <div class="logo-text">HomeIQ</div>
+      <div class="logo-sub">LIVE — CONNECTED TO MAKE</div>
+    </div>
+  </div>
+  <div class="hpills">
+    <span class="hpill hpill-outline" id="statusPill">Connecting...</span>
+    <span class="hpill hpill-green"><span class="pulse"></span>Make.com live</span>
+    <span class="hpill hpill-gold" id="leadCount">0 leads</span>
+  </div>
+</div>
+
+<div class="main">
+  <div class="sidebar">
+    <div class="sidebar-top">
+      <div class="sidebar-label">Dashboard</div>
+      <div class="stats">
+        <div class="stat"><div class="stat-n" id="statTotal">0</div><div class="stat-l">total</div></div>
+        <div class="stat"><div class="stat-n" id="statHigh" style="color:var(--red)">0</div><div class="stat-l">hot</div></div>
+        <div class="stat"><div class="stat-n" id="statAvg" style="color:var(--gold)">—</div><div class="stat-l">avg score</div></div>
+      </div>
+      <div class="webhook-box">
+        <div class="webhook-label">Make webhook URL</div>
+        <div class="webhook-url" id="webhookDisplay">Loading...</div>
+        <div class="webhook-hint">Paste this into Make's HTTP module → URL field</div>
+        <button class="copy-btn" onclick="copyWebhook()">Copy URL</button>
+      </div>
+    </div>
+    <div class="email-scroll" id="leadList">
+      <div class="empty-list">
+        <div class="empty-list-title">Waiting for leads</div>
+        <div class="empty-list-sub">Once deployed to Railway, Make will send leads here automatically every time an email arrives.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="detail" id="detailPanel">
+    <div class="detail-empty">
+      <div class="detail-empty-icon">✉</div>
+      <div class="detail-empty-title">No lead selected</div>
+      <div class="detail-empty-sub">Select a lead from the sidebar to read the original email and see Claude's full analysis.</div>
+    </div>
+  </div>
+
+  <div class="ai-panel" id="aiPanel">
+    <div class="ai-empty">
+      <div class="ai-empty-icon">✦</div>
+      <div class="ai-empty-title">AI analysis</div>
+      <div class="ai-empty-sub">Lead profiles, scores, and draft replies from Make appear here automatically.</div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let leads = [];
+let selectedId = null;
+let lastCount = 0;
+
+// Set webhook URL based on current host
+const host = window.location.origin;
+const webhookUrl = host + '/webhook/leads';
+document.getElementById('webhookDisplay').textContent = webhookUrl;
+
+function copyWebhook() {
+  navigator.clipboard.writeText(webhookUrl).then(() => showToast('Webhook URL copied ✓'));
+}
+
+// Poll server for new leads every 5 seconds
+async function pollLeads() {
+  try {
+    const res = await fetch('/api/leads');
+    if (!res.ok) throw new Error('Server error');
+    const data = await res.json();
+    document.getElementById('statusPill').textContent = 'Live';
+    document.getElementById('statusPill').style.borderColor = 'rgba(111,207,151,0.4)';
+    document.getElementById('statusPill').style.color = '#6fcf97';
+
+    if (data.length !== lastCount) {
+      if (data.length > lastCount) showToast('New lead received from Make ✓');
+      lastCount = data.length;
+      leads = data;
+      renderList();
+      if (selectedId) {
+        const still = leads.find(l => l.id === selectedId);
+        if (still) renderAI(still);
+      }
+    }
+  } catch(e) {
+    document.getElementById('statusPill').textContent = 'Offline';
+  }
+}
+
+function renderList() {
+  const total = leads.length;
+  const hot = leads.filter(l => l.urgency === 'high').length;
+  const avg = total ? Math.round(leads.reduce((a,l) => a+(l.score||0),0)/total) : null;
+  document.getElementById('statTotal').textContent = total;
+  document.getElementById('statHigh').textContent = hot;
+  document.getElementById('statAvg').textContent = avg || '—';
+  document.getElementById('leadCount').textContent = total + ' lead' + (total!==1?'s':'');
+
+  if (!total) {
+    document.getElementById('leadList').innerHTML = `<div class="empty-list"><div class="empty-list-title">Waiting for leads</div><div class="empty-list-sub">Leads from Make appear here automatically.</div></div>`;
+    return;
+  }
+
+  document.getElementById('leadList').innerHTML = leads.map(l => `
+    <div class="email-item ${l.id===selectedId?'active':''}" onclick="selectLead('${l.id}')">
+      <div class="e-from">
+        <span>${l.fromName}</span>
+        <span class="type-tag tag-${l.leadType||'other'}">${cap(l.leadType||'lead')}</span>
+      </div>
+      <div class="e-subj">${l.subject}</div>
+      <div class="e-prev">${(l.emailBody||'').substring(0,55)}...</div>
+      <div style="display:flex;justify-content:space-between;margin-top:4px">
+        <span class="e-time">${l.receivedAt}</span>
+        ${!l.seen?'<span class="unread-dot"></span>':''}
+      </div>
+    </div>`).join('');
+}
+
+function selectLead(id) {
+  selectedId = id;
+  const lead = leads.find(l => l.id === id);
+  if (!lead) return;
+  lead.seen = true;
+  renderList();
+
+  document.getElementById('detailPanel').innerHTML = `
+    <div class="detail-top">
+      <div class="detail-subject">${lead.subject}</div>
+      <div class="detail-meta">
+        <strong>${lead.fromName}</strong>
+        <span>${lead.fromEmail}</span>
+        <span style="margin-left:auto;color:var(--ink4)">${lead.receivedAt}</span>
+      </div>
+    </div>
+    <div class="detail-body">${lead.emailBody || 'No email body received.'}</div>`;
+
+  renderAI(lead);
+}
+
+function renderAI(lead) {
+  const r = lead.claudeResult;
+  if (!r) {
+    document.getElementById('aiPanel').innerHTML = `<div class="ai-empty"><div class="ai-empty-icon">✦</div><div class="ai-empty-title">No analysis yet</div></div>`;
+    return;
+  }
+  const urgColor = r.urgency==='high'?'var(--red)':r.urgency==='medium'?'#e8963a':'var(--green)';
+  const scoreClass = r.score>=75?'':r.score>=50?'med':'low';
+  const flagHTML = (r.flags||[]).map(f => `<span class="flag flag-action">${f}</span>`).join('');
+
+  document.getElementById('aiPanel').innerHTML = `
+    <div class="ai-section">
+      <span class="source-badge">⬡ Received from Make.com</span>
+      <div class="section-lbl">Lead profile</div>
+      <div class="lead-card">
+        <div class="lead-head">
+          <div class="lead-name">${r.fullName||lead.fromName}</div>
+          <div class="score-badge">${r.score}/100</div>
+        </div>
+        <div class="lead-body">
+          <div class="lead-row"><span class="lk">Type</span><span class="lv">${cap(r.leadType||'buyer')}</span></div>
+          <div class="lead-row"><span class="lk">Urgency</span><span class="lv" style="color:${urgColor}">${(r.urgency||'medium').toUpperCase()}</span></div>
+          <div class="lead-row"><span class="lk">Budget</span><span class="lv">${r.budget||'Not stated'}</span></div>
+          <div class="lead-row"><span class="lk">Timeline</span><span class="lv">${r.timeline||'Not stated'}</span></div>
+          <div class="lead-row"><span class="lk">Need</span><span class="lv muted">${r.keyNeed||''}</span></div>
+          <div class="score-track">
+            <div class="score-nums"><span>Lead score</span><span>${r.score}/100</span></div>
+            <div class="score-bar"><div class="score-fill ${scoreClass}" style="width:${r.score}%"></div></div>
+          </div>
+          ${flagHTML?`<div class="flags">${flagHTML}</div>`:''}
+        </div>
+      </div>
+    </div>
+    <div class="ai-section">
+      <div class="section-lbl">Draft reply</div>
+      <div class="reply-box">
+        <div class="reply-head"><span>To: <strong>${r.fullName||lead.fromName}</strong></span><span style="color:var(--green);font-weight:600">✦ Claude written</span></div>
+        <div class="reply-body">${r.replyEmail||''}</div>
+        <div class="reply-actions">
+          <button class="rbtn rbtn-save" onclick="showToast('Draft saved to Gmail via Make ✓')">Saved to Gmail drafts</button>
+          <button class="rbtn rbtn-copy" onclick="copyReply('${lead.id}')">Copy text</button>
+        </div>
+      </div>
+    </div>`;
+}
+
+function copyReply(id) {
+  const lead = leads.find(l => l.id === id);
+  if (lead?.claudeResult?.replyEmail) {
+    navigator.clipboard.writeText(lead.claudeResult.replyEmail).then(() => showToast('Reply copied ✓'));
+  }
+}
+
+function cap(s) { return s ? s.charAt(0).toUpperCase()+s.slice(1) : ''; }
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// Start polling every 5 seconds
+pollLeads();
+setInterval(pollLeads, 5000);
+</script>
+</body>
+</html>
