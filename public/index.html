@@ -10,7 +10,7 @@
 :root{
   --cream:#faf8f4;--cream2:#f3f0e8;--cream3:#e8e3d8;
   --ink:#1a1814;--ink2:#3d3a34;--ink3:#7a756c;--ink4:#b0aa9f;
-  --gold:#c9a84c;--gold2:#e8c96e;--gold-bg:#fdf6e3;
+  --gold:#c9a84c;--gold-bg:#fdf6e3;
   --green:#2d6a4f;--green-bg:#eaf4ee;
   --red:#c0392b;--red-bg:#fdf0ee;
   --blue:#1a5276;--blue-bg:#eaf2f8;
@@ -19,7 +19,9 @@
   --font:'Outfit',sans-serif;--serif:'Playfair Display',serif;
 }
 body{background:var(--cream);color:var(--ink);font-family:var(--font);font-size:14px;min-height:100vh;display:flex;flex-direction:column}
-.header{background:var(--ink);color:var(--cream);padding:0 24px;height:56px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+
+/* Header */
+.header{background:var(--ink);color:#faf8f4;padding:0 24px;height:56px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;flex-shrink:0}
 .logo{display:flex;align-items:center;gap:10px}
 .logo-mark{width:28px;height:28px;background:var(--gold);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--ink)}
 .logo-text{font-family:var(--serif);font-size:18px}
@@ -31,22 +33,72 @@ body{background:var(--cream);color:var(--ink);font-family:var(--font);font-size:
 .hpill-gold{background:var(--gold);color:var(--ink)}
 .pulse{display:inline-block;width:6px;height:6px;background:#6fcf97;border-radius:50%;margin-right:4px;animation:blink 1.8s ease-in-out infinite}
 @keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
-.main{display:grid;grid-template-columns:300px 1fr 360px;flex:1;height:calc(100vh - 56px);overflow:hidden}
-.sidebar{border-right:1px solid var(--border);display:flex;flex-direction:column;background:white}
-.sidebar-top{padding:14px 16px;border-bottom:1px solid var(--border);background:var(--cream)}
-.sidebar-label{font-size:10px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--ink4);margin-bottom:10px}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
-.stat{background:white;border:1px solid var(--border);border-radius:8px;padding:8px 10px;text-align:center}
-.stat-n{font-size:20px;font-weight:600;font-family:var(--serif);line-height:1}
-.stat-l{font-size:10px;color:var(--ink3);margin-top:2px}
-.webhook-box{background:var(--ink);border-radius:8px;padding:10px 12px}
-.webhook-label{font-size:10px;color:rgba(255,255,255,0.4);font-weight:600;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:5px}
-.webhook-url{font-size:11px;font-family:monospace;color:var(--gold2);word-break:break-all;line-height:1.6}
-.webhook-hint{font-size:10px;color:rgba(255,255,255,0.3);margin-top:4px}
-.copy-btn{background:rgba(201,168,76,0.15);border:1px solid rgba(201,168,76,0.3);color:var(--gold2);font-size:10px;padding:4px 10px;border-radius:4px;cursor:pointer;font-family:var(--font);margin-top:6px;width:100%;transition:background 0.15s}
-.copy-btn:hover{background:rgba(201,168,76,0.25)}
-.email-scroll{flex:1;overflow-y:auto}
-.email-item{padding:12px 16px;border-bottom:1px solid var(--border);cursor:pointer;transition:background 0.1s;position:relative}
+
+/* Nav tabs */
+.nav{display:flex;background:white;border-bottom:1px solid var(--border);flex-shrink:0}
+.nav-tab{padding:12px 20px;font-size:13px;font-weight:500;cursor:pointer;color:var(--ink3);border-bottom:2px solid transparent;transition:all 0.15s}
+.nav-tab:hover{color:var(--ink2)}
+.nav-tab.active{color:var(--ink);border-bottom-color:var(--gold)}
+.nav-stats{margin-left:auto;display:flex;align-items:center;gap:16px;padding-right:20px}
+.nav-stat{text-align:center}
+.nav-stat-n{font-size:18px;font-weight:600;font-family:var(--serif);line-height:1}
+.nav-stat-l{font-size:10px;color:var(--ink4)}
+
+/* Views */
+.view{display:none;flex:1;overflow:hidden}
+.view.active{display:flex}
+
+/* ── PIPELINE VIEW ── */
+.pipeline-view{flex:1;overflow-x:auto;overflow-y:hidden;padding:20px;display:flex;gap:16px;align-items:flex-start}
+.pipeline-col{flex-shrink:0;width:220px;display:flex;flex-direction:column;gap:0}
+.col-header{padding:10px 14px;border-radius:8px 8px 0 0;display:flex;align-items:center;justify-content:space-between}
+.col-title{font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase}
+.col-count{font-size:11px;font-weight:600;width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.col-body{background:white;border:1px solid var(--border);border-top:none;border-radius:0 0 8px 8px;min-height:200px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.col-body.drag-over{background:var(--cream2);border-color:var(--gold)}
+
+/* Stage colors */
+.stage-new .col-header{background:var(--blue-bg);border:1px solid #b5d4f4;border-bottom:none}
+.stage-new .col-title{color:var(--blue)}
+.stage-new .col-count{background:var(--blue-bg);color:var(--blue)}
+.stage-contacted .col-header{background:var(--gold-bg);border:1px solid #e8c96e;border-bottom:none}
+.stage-contacted .col-title{color:#8a6a1a}
+.stage-contacted .col-count{background:var(--gold-bg);color:#8a6a1a}
+.stage-booked .col-header{background:var(--purple-bg);border:1px solid #c4b5fd;border-bottom:none}
+.stage-booked .col-title{color:var(--purple)}
+.stage-booked .col-count{background:var(--purple-bg);color:var(--purple)}
+.stage-proposal .col-header{background:#fef3c7;border:1px solid #fcd34d;border-bottom:none}
+.stage-proposal .col-title{color:#92400e}
+.stage-proposal .col-count{background:#fef3c7;color:#92400e}
+.stage-won .col-header{background:var(--green-bg);border:1px solid #86efac;border-bottom:none}
+.stage-won .col-title{color:var(--green)}
+.stage-won .col-count{background:var(--green-bg);color:var(--green)}
+.stage-lost .col-header{background:var(--red-bg);border:1px solid #fca5a5;border-bottom:none}
+.stage-lost .col-title{color:var(--red)}
+.stage-lost .col-count{background:var(--red-bg);color:var(--red)}
+
+/* Lead cards */
+.lead-card{background:var(--cream);border:1px solid var(--border);border-radius:8px;padding:10px 12px;cursor:grab;transition:all 0.15s;user-select:none}
+.lead-card:hover{border-color:var(--gold);background:var(--gold-bg)}
+.lead-card.dragging{opacity:0.4;cursor:grabbing}
+.lead-card-name{font-weight:600;font-size:13px;margin-bottom:4px}
+.lead-card-subj{font-size:11px;color:var(--ink3);margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lead-card-footer{display:flex;align-items:center;justify-content:space-between}
+.lead-score{font-size:10px;font-weight:700;padding:2px 7px;border-radius:10px}
+.score-high{background:var(--green-bg);color:var(--green)}
+.score-med{background:var(--gold-bg);color:#8a6a1a}
+.score-low{background:var(--cream3);color:var(--ink3)}
+.lead-urgency{font-size:10px;font-weight:500}
+.urg-high{color:var(--red)}
+.urg-medium{color:#e8963a}
+.urg-low{color:var(--green)}
+.lead-time{font-size:10px;color:var(--ink4)}
+
+/* ── INBOX VIEW ── */
+.inbox-view{flex:1;overflow:hidden;display:flex}
+.inbox-list{width:300px;border-right:1px solid var(--border);display:flex;flex-direction:column;background:white;overflow:hidden}
+.inbox-scroll{flex:1;overflow-y:auto}
+.email-item{padding:12px 16px;border-bottom:1px solid var(--border);cursor:pointer;transition:background 0.1s}
 .email-item:hover{background:var(--cream)}
 .email-item.active{background:var(--gold-bg);border-left:3px solid var(--gold);padding-left:13px}
 .e-from{font-weight:600;font-size:13px;margin-bottom:2px;display:flex;justify-content:space-between;align-items:center}
@@ -55,70 +107,89 @@ body{background:var(--cream);color:var(--ink);font-family:var(--font);font-size:
 .e-time{font-size:10px;color:var(--ink4)}
 .type-tag{font-size:10px;padding:2px 7px;border-radius:3px;font-weight:500;flex-shrink:0;background:var(--blue-bg);color:var(--blue)}
 .unread-dot{width:7px;height:7px;background:var(--gold);border-radius:50%;flex-shrink:0}
-.empty-list{padding:32px 20px;text-align:center;color:var(--ink4)}
-.empty-list-title{font-family:var(--serif);font-size:15px;color:var(--ink3);margin-bottom:8px}
-.empty-list-sub{font-size:12px;line-height:1.7}
-.detail{display:flex;flex-direction:column;background:white;border-right:1px solid var(--border);overflow:hidden}
-.detail-top{padding:20px 24px 16px;border-bottom:1px solid var(--border);background:var(--cream)}
+.inbox-detail{flex:1;display:flex;flex-direction:column;background:white;border-right:1px solid var(--border);overflow:hidden}
+.detail-top{padding:20px 24px 16px;border-bottom:1px solid var(--border);background:var(--cream);flex-shrink:0}
 .detail-subject{font-family:var(--serif);font-size:19px;font-weight:500;margin-bottom:8px;line-height:1.3}
 .detail-meta{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--ink3);align-items:center}
 .detail-meta strong{color:var(--ink2)}
 .detail-body{flex:1;overflow-y:auto;padding:22px 24px;font-size:13px;line-height:1.8;color:var(--ink2);white-space:pre-wrap}
-.detail-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;gap:12px;text-align:center;padding:40px;color:var(--ink4)}
-.detail-empty-icon{width:48px;height:48px;border:1px solid var(--border);border-radius:12px;background:var(--cream);display:flex;align-items:center;justify-content:center;font-size:22px}
-.detail-empty-title{font-family:var(--serif);font-size:16px;color:var(--ink2)}
-.detail-empty-sub{font-size:12px;line-height:1.7;max-width:240px}
-.ai-panel{background:var(--cream);overflow-y:auto;display:flex;flex-direction:column}
-.ai-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;padding:40px 24px;text-align:center;gap:12px;color:var(--ink4)}
-.ai-empty-icon{width:48px;height:48px;border:1px solid var(--border);border-radius:12px;background:white;display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:4px}
-.ai-empty-title{font-family:var(--serif);font-size:16px;color:var(--ink2)}
-.ai-empty-sub{font-size:12px;line-height:1.7;max-width:220px}
+.inbox-ai{width:360px;background:var(--cream);overflow-y:auto;flex-shrink:0}
 .ai-section{padding:14px 16px;border-bottom:1px solid var(--border)}
 .section-lbl{font-size:10px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--ink4);margin-bottom:10px}
-.lead-card{background:white;border:1px solid var(--border);border-radius:10px;overflow:hidden}
-.lead-head{background:var(--ink);color:var(--cream);padding:12px 14px;display:flex;justify-content:space-between;align-items:center}
-.lead-name{font-family:var(--serif);font-size:15px}
+
+/* Lead profile card */
+.profile-card{background:white;border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.profile-head{background:var(--ink);color:#faf8f4;padding:12px 14px;display:flex;justify-content:space-between;align-items:center}
+.profile-name{font-family:var(--serif);font-size:15px}
 .score-badge{background:var(--gold);color:var(--ink);padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700}
-.lead-body{padding:12px 14px}
-.lead-row{display:flex;justify-content:space-between;align-items:flex-start;padding:5px 0;border-bottom:1px solid var(--cream2);gap:10px}
-.lead-row:last-child{border-bottom:none}
-.lk{font-size:11px;color:var(--ink4);font-weight:500;flex-shrink:0;min-width:68px}
-.lv{font-size:12px;color:var(--ink);font-weight:500;text-align:right;line-height:1.5}
-.lv.muted{font-weight:400;color:var(--ink2)}
+.profile-body{padding:12px 14px}
+.profile-row{display:flex;justify-content:space-between;align-items:flex-start;padding:5px 0;border-bottom:1px solid var(--cream2);gap:10px}
+.profile-row:last-child{border-bottom:none}
+.pk{font-size:11px;color:var(--ink4);font-weight:500;flex-shrink:0;min-width:68px}
+.pv{font-size:12px;color:var(--ink);font-weight:500;text-align:right;line-height:1.5}
+.pv.muted{font-weight:400;color:var(--ink2)}
 .score-track{margin-top:10px;padding-top:10px;border-top:1px solid var(--cream2)}
 .score-nums{display:flex;justify-content:space-between;font-size:11px;color:var(--ink4);margin-bottom:5px}
 .score-bar{height:5px;background:var(--cream2);border-radius:3px;overflow:hidden}
-.score-fill{height:100%;border-radius:3px;background:var(--gold);transition:width 1s cubic-bezier(0.4,0,0.2,1)}
+.score-fill{height:100%;border-radius:3px;background:var(--gold);transition:width 0.8s}
 .score-fill.med{background:#e8963a}
 .score-fill.low{background:var(--ink4)}
-.flags{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+.flags-wrap{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
 .flag{font-size:10px;padding:3px 8px;border-radius:3px;font-weight:500;background:var(--green-bg);color:var(--green)}
+
+/* Stage mover */
+.stage-mover{background:white;border:1px solid var(--border);border-radius:10px;padding:12px 14px}
+.stage-mover-label{font-size:10px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--ink4);margin-bottom:8px}
+.stage-select{width:100%;border:1px solid var(--border2);border-radius:6px;padding:8px 10px;font-size:12px;font-family:var(--font);color:var(--ink);background:var(--cream);outline:none;cursor:pointer}
+.stage-select:focus{border-color:var(--gold)}
+
+/* Draft card */
 .draft-card{background:white;border:1.5px solid #c3ddd0;border-radius:10px;overflow:hidden}
-.draft-card-head{background:var(--green-bg);padding:14px 16px;display:flex;align-items:center;gap:12px}
-.draft-check{width:32px;height:32px;background:var(--green);border-radius:50%;display:flex;align-items:center;justify-content:center;color:white;font-size:16px;flex-shrink:0}
+.draft-head{background:var(--green-bg);padding:12px 16px;display:flex;align-items:center;gap:10px}
+.draft-check{width:28px;height:28px;background:var(--green);border-radius:50%;display:flex;align-items:center;justify-content:center;color:white;font-size:14px;flex-shrink:0}
 .draft-title{font-weight:600;font-size:13px;color:var(--green)}
-.draft-sub{font-size:11px;color:#4a8a6a;margin-top:2px}
-.draft-body{padding:14px 16px}
-.draft-row{display:flex;align-items:flex-start;gap:10px;font-size:12px;color:var(--ink2);padding:5px 0;border-bottom:1px solid var(--cream2)}
+.draft-sub{font-size:11px;color:#4a8a6a;margin-top:1px}
+.draft-body{padding:12px 16px}
+.draft-row{display:flex;align-items:flex-start;gap:8px;font-size:12px;color:var(--ink2);padding:4px 0;border-bottom:1px solid var(--cream2)}
 .draft-row:last-child{border-bottom:none}
-.draft-icon{font-size:14px;flex-shrink:0;margin-top:1px}
-.draft-actions{display:flex;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--cream2)}
-.draft-btn{flex:1;padding:9px;border-radius:6px;font-size:12px;font-family:var(--font);font-weight:600;cursor:pointer;transition:all 0.15s;text-align:center;display:flex;align-items:center;justify-content:center;gap:5px;text-decoration:none}
-.draft-btn-primary{background:var(--ink);color:var(--cream);border:none}
+.draft-actions{display:flex;gap:8px;margin-top:10px}
+.draft-btn{flex:1;padding:8px;border-radius:6px;font-size:12px;font-family:var(--font);font-weight:600;cursor:pointer;transition:all 0.15s;text-align:center;display:flex;align-items:center;justify-content:center;gap:5px;text-decoration:none}
+.draft-btn-primary{background:var(--ink);color:#faf8f4;border:none}
 .draft-btn-primary:hover{background:var(--ink2)}
 .draft-btn-secondary{background:white;color:var(--ink3);border:1px solid var(--border2)}
 .draft-btn-secondary:hover{border-color:var(--green);color:var(--green)}
-.next-card{background:white;border:1px solid var(--border);border-radius:10px;padding:14px 16px}
-.next-label{font-size:10px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--ink4);margin-bottom:8px}
-.next-text{font-size:12px;color:var(--ink2);line-height:1.7}
+
+/* Next action */
+.next-card{background:white;border:1px solid var(--border);border-radius:10px;padding:12px 14px}
+.next-label{font-size:10px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--ink4);margin-bottom:6px}
+.next-text{font-size:12px;color:var(--ink2);line-height:1.6}
+
+/* Empty states */
+.empty-col{text-align:center;padding:20px 10px;color:var(--ink4);font-size:11px}
+.empty-list{padding:32px 20px;text-align:center;color:var(--ink4)}
+.empty-list-title{font-family:var(--serif);font-size:15px;color:var(--ink3);margin-bottom:8px}
+.empty-list-sub{font-size:12px;line-height:1.7}
+.detail-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;gap:12px;text-align:center;padding:40px;color:var(--ink4)}
+.detail-empty-icon{width:48px;height:48px;border:1px solid var(--border);border-radius:12px;background:var(--cream);display:flex;align-items:center;justify-content:center;font-size:22px}
+.detail-empty-title{font-family:var(--serif);font-size:16px;color:var(--ink2)}
 .source-badge{display:inline-flex;align-items:center;gap:5px;font-size:10px;padding:3px 9px;border-radius:20px;font-weight:600;margin-bottom:10px;background:rgba(83,74,183,0.1);color:#3C3489;border:1px solid rgba(83,74,183,0.2)}
-.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(60px);background:var(--ink);color:var(--cream);padding:10px 20px;border-radius:8px;font-size:13px;font-weight:500;transition:transform 0.3s;z-index:999;white-space:nowrap}
+
+/* Webhook box */
+.webhook-box{background:var(--ink);border-radius:8px;padding:10px 12px;margin:12px 16px}
+.webhook-label{font-size:10px;color:rgba(255,255,255,0.4);font-weight:600;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:5px}
+.webhook-url{font-size:11px;font-family:monospace;color:#e8c96e;word-break:break-all;line-height:1.6}
+.webhook-hint{font-size:10px;color:rgba(255,255,255,0.3);margin-top:4px}
+.copy-btn{background:rgba(201,168,76,0.15);border:1px solid rgba(201,168,76,0.3);color:#e8c96e;font-size:10px;padding:4px 10px;border-radius:4px;cursor:pointer;font-family:var(--font);margin-top:6px;width:100%;transition:background 0.15s}
+.copy-btn:hover{background:rgba(201,168,76,0.25)}
+
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(60px);background:var(--ink);color:#faf8f4;padding:10px 20px;border-radius:8px;font-size:13px;font-weight:500;transition:transform 0.3s;z-index:999;white-space:nowrap}
 .toast.show{transform:translateX(-50%) translateY(0)}
 ::-webkit-scrollbar{width:4px}
 ::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
 </style>
 </head>
 <body>
+
 <div class="header">
   <div class="logo">
     <div class="logo-mark">&#8962;</div>
@@ -133,47 +204,86 @@ body{background:var(--cream);color:var(--ink);font-family:var(--font);font-size:
     <span class="hpill hpill-gold" id="leadCount">0 leads</span>
   </div>
 </div>
-<div class="main">
-  <div class="sidebar">
-    <div class="sidebar-top">
-      <div class="sidebar-label">Dashboard</div>
-      <div class="stats">
-        <div class="stat"><div class="stat-n" id="statTotal">0</div><div class="stat-l">total</div></div>
-        <div class="stat"><div class="stat-n" id="statHigh" style="color:var(--red)">0</div><div class="stat-l">hot</div></div>
-        <div class="stat"><div class="stat-n" id="statAvg" style="color:var(--gold)">--</div><div class="stat-l">avg score</div></div>
-      </div>
+
+<div class="nav">
+  <div class="nav-tab active" onclick="switchView('pipeline')">Pipeline</div>
+  <div class="nav-tab" onclick="switchView('inbox')">Inbox</div>
+  <div class="nav-stats">
+    <div class="nav-stat"><div class="nav-stat-n" id="statTotal">0</div><div class="nav-stat-l">total</div></div>
+    <div class="nav-stat"><div class="nav-stat-n" id="statHot" style="color:var(--red)">0</div><div class="nav-stat-l">hot</div></div>
+    <div class="nav-stat"><div class="nav-stat-n" id="statAvg" style="color:var(--gold)">—</div><div class="nav-stat-l">avg score</div></div>
+    <div class="nav-stat"><div class="nav-stat-n" id="statWon" style="color:var(--green)">0</div><div class="nav-stat-l">won</div></div>
+  </div>
+</div>
+
+<!-- PIPELINE VIEW -->
+<div class="view active" id="view-pipeline">
+  <div class="pipeline-view" id="pipelineBoard"></div>
+</div>
+
+<!-- INBOX VIEW -->
+<div class="view" id="view-inbox">
+  <div class="inbox-view" style="width:100%">
+    <div class="inbox-list">
       <div class="webhook-box">
         <div class="webhook-label">Make webhook URL</div>
         <div class="webhook-url" id="webhookDisplay">Loading...</div>
-        <div class="webhook-hint">Paste into Make HTTP module URL field</div>
+        <div class="webhook-hint">Paste into Make HTTP module</div>
         <button class="copy-btn" onclick="copyWebhook()">Copy URL</button>
       </div>
+      <div class="inbox-scroll" id="inboxList"></div>
     </div>
-    <div class="email-scroll" id="leadList">
-      <div class="empty-list"><div class="empty-list-title">Waiting for leads</div><div class="empty-list-sub">Leads from Make appear here automatically.</div></div>
+    <div class="inbox-detail" id="detailPanel">
+      <div class="detail-empty">
+        <div class="detail-empty-icon">&#9993;</div>
+        <div class="detail-empty-title">Select a lead</div>
+        <div style="font-size:12px;color:var(--ink4);line-height:1.7;max-width:240px;text-align:center">Click any lead in the sidebar to read the original email and see Claude's analysis.</div>
+      </div>
     </div>
-  </div>
-  <div class="detail" id="detailPanel">
-    <div class="detail-empty">
-      <div class="detail-empty-icon">&#9993;</div>
-      <div class="detail-empty-title">No lead selected</div>
-      <div class="detail-empty-sub">Select a lead from the sidebar to read the original email.</div>
-    </div>
-  </div>
-  <div class="ai-panel" id="aiPanel">
-    <div class="ai-empty">
-      <div class="ai-empty-icon">&#10022;</div>
-      <div class="ai-empty-title">AI analysis</div>
-      <div class="ai-empty-sub">Lead profiles and scores appear here automatically.</div>
+    <div class="inbox-ai" id="aiPanel">
+      <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;padding:40px 24px;text-align:center;gap:12px;color:var(--ink4)">
+        <div style="width:48px;height:48px;border:1px solid var(--border);border-radius:12px;background:white;display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:4px">&#10022;</div>
+        <div style="font-family:var(--serif);font-size:16px;color:var(--ink2)">AI analysis</div>
+        <div style="font-size:12px;line-height:1.7;max-width:220px">Select a lead to see the full profile and draft reply status.</div>
+      </div>
     </div>
   </div>
 </div>
+
 <div class="toast" id="toast"></div>
+
 <script>
-var leads=[],selectedId=null,lastCount=0;
+var STAGES=[
+  {id:'new',label:'New lead',cls:'stage-new'},
+  {id:'contacted',label:'Contacted',cls:'stage-contacted'},
+  {id:'booked',label:'Call booked',cls:'stage-booked'},
+  {id:'proposal',label:'Proposal sent',cls:'stage-proposal'},
+  {id:'won',label:'Won',cls:'stage-won'},
+  {id:'lost',label:'Lost',cls:'stage-lost'}
+];
+
+var leads=[];
+var selectedId=null;
+var lastCount=0;
+var dragId=null;
+var stageMap={};
+
 var host=window.location.origin;
 document.getElementById('webhookDisplay').textContent=host+'/webhook/leads';
-function copyWebhook(){navigator.clipboard.writeText(host+'/webhook/leads').then(function(){showToast('Copied!');});}
+
+function copyWebhook(){
+  navigator.clipboard.writeText(host+'/webhook/leads').then(function(){showToast('Copied!');});
+}
+
+function switchView(v){
+  document.querySelectorAll('.view').forEach(function(el){el.classList.remove('active');});
+  document.querySelectorAll('.nav-tab').forEach(function(el){el.classList.remove('active');});
+  document.getElementById('view-'+v).classList.add('active');
+  var tabs=document.querySelectorAll('.nav-tab');
+  if(v==='pipeline')tabs[0].classList.add('active');
+  else tabs[1].classList.add('active');
+}
+
 async function pollLeads(){
   try{
     var r=await fetch('/api/leads');
@@ -182,44 +292,106 @@ async function pollLeads(){
     document.getElementById('statusPill').textContent='Live';
     document.getElementById('statusPill').style.color='#6fcf97';
     if(data.length!==lastCount){
-      if(data.length>lastCount)showToast('New lead received from Make');
-      lastCount=data.length;leads=data;renderList();
-      if(selectedId){var s=leads.find(function(l){return l.id===selectedId;});if(s)renderAI(s);}
+      if(data.length>lastCount){
+        showToast('New lead received from Make');
+        var newOnes=data.slice(0,data.length-lastCount);
+        newOnes.forEach(function(l){if(!stageMap[l.id])stageMap[l.id]='new';});
+      }
+      lastCount=data.length;
+      leads=data;
+      leads.forEach(function(l){if(!stageMap[l.id])stageMap[l.id]='new';});
+      saveStages();
+      renderAll();
     }
   }catch(e){document.getElementById('statusPill').textContent='Offline';}
 }
-function renderList(){
+
+function saveStages(){
+  try{localStorage.setItem('homeiq_stages',JSON.stringify(stageMap));}catch(e){}
+}
+function loadStages(){
+  try{var s=localStorage.getItem('homeiq_stages');if(s)stageMap=JSON.parse(s);}catch(e){}
+}
+
+function renderAll(){
   var total=leads.length;
   var hot=leads.filter(function(l){return l.urgency==='high';}).length;
   var avg=total?Math.round(leads.reduce(function(a,l){return a+(parseInt(l.score)||0);},0)/total):null;
+  var won=Object.values(stageMap).filter(function(s){return s==='won';}).length;
   document.getElementById('statTotal').textContent=total;
-  document.getElementById('statHigh').textContent=hot;
-  document.getElementById('statAvg').textContent=avg||'--';
+  document.getElementById('statHot').textContent=hot;
+  document.getElementById('statAvg').textContent=avg||'—';
+  document.getElementById('statWon').textContent=won;
   document.getElementById('leadCount').textContent=total+' lead'+(total!==1?'s':'');
-  if(!total){document.getElementById('leadList').innerHTML='<div class="empty-list"><div class="empty-list-title">Waiting for leads</div></div>';return;}
-  document.getElementById('leadList').innerHTML=leads.map(function(l){
+  renderPipeline();
+  renderInbox();
+}
+
+function renderPipeline(){
+  var board=document.getElementById('pipelineBoard');
+  board.innerHTML=STAGES.map(function(stage){
+    var stageLeads=leads.filter(function(l){return stageMap[l.id]===stage.id;});
+    var cards=stageLeads.length?stageLeads.map(function(l){
+      var score=parseInt(l.score)||0;
+      var sClass=score>=75?'score-high':score>=50?'score-med':'score-low';
+      var uClass=l.urgency==='high'?'urg-high':l.urgency==='medium'?'urg-medium':'urg-low';
+      return '<div class="lead-card" draggable="true" data-id="'+l.id+'" onclick="openLead(\''+l.id+'\')" ondragstart="dragStart(event,\''+l.id+'\')" ondragend="dragEnd(event)">'+
+        '<div class="lead-card-name">'+esc(l.fromName)+'</div>'+
+        '<div class="lead-card-subj">'+esc(l.subject)+'</div>'+
+        '<div class="lead-card-footer">'+
+        '<span class="lead-score '+sClass+'">'+score+'/100</span>'+
+        '<span class="lead-urgency '+uClass+'">'+cap(l.urgency||'med')+'</span>'+
+        '<span class="lead-time">'+l.receivedAt+'</span>'+
+        '</div></div>';
+    }).join(''):'<div class="empty-col">Drop leads here</div>';
+    return '<div class="pipeline-col '+stage.cls+'">'+
+      '<div class="col-header">'+
+      '<span class="col-title">'+stage.label+'</span>'+
+      '<span class="col-count">'+stageLeads.length+'</span>'+
+      '</div>'+
+      '<div class="col-body" data-stage="'+stage.id+'" ondragover="dragOver(event)" ondrop="drop(event,\''+stage.id+'\')" ondragleave="dragLeave(event)">'+
+      cards+'</div></div>';
+  }).join('');
+}
+
+function renderInbox(){
+  var list=document.getElementById('inboxList');
+  if(!leads.length){
+    list.innerHTML='<div class="empty-list"><div class="empty-list-title">Waiting for leads</div><div class="empty-list-sub">Leads from Make appear here automatically.</div></div>';
+    return;
+  }
+  list.innerHTML=leads.map(function(l){
     return '<div class="email-item '+(l.id===selectedId?'active':'')+'" onclick="selectLead(\''+l.id+'\')">'+
-      '<div class="e-from"><span>'+esc(l.fromName)+'</span><span class="type-tag">'+cap(l.leadType||'lead')+'</span></div>'+
+      '<div class="e-from"><span>'+esc(l.fromName)+'</span>'+(!l.seen?'<span class="unread-dot"></span>':'')+'</div>'+
       '<div class="e-subj">'+esc(l.subject)+'</div>'+
-      '<div class="e-prev">'+esc((l.emailBody||'').substring(0,55))+'...</div>'+
+      '<div class="e-prev">'+esc((l.emailBody||'').substring(0,50))+'...</div>'+
       '<div style="display:flex;justify-content:space-between;margin-top:4px">'+
-      '<span class="e-time">'+l.receivedAt+'</span>'+(!l.seen?'<span class="unread-dot"></span>':'')+
+      '<span class="e-time">'+l.receivedAt+'</span>'+
+      '<span class="type-tag">'+cap(l.leadType||'lead')+'</span>'+
       '</div></div>';
   }).join('');
 }
+
+function openLead(id){
+  switchView('inbox');
+  selectLead(id);
+}
+
 function selectLead(id){
   selectedId=id;
   var lead=leads.find(function(l){return l.id===id;});
   if(!lead)return;
-  lead.seen=true;renderList();
+  lead.seen=true;
+  renderInbox();
   document.getElementById('detailPanel').innerHTML=
     '<div class="detail-top">'+
     '<div class="detail-subject">'+esc(lead.subject)+'</div>'+
     '<div class="detail-meta"><strong>'+esc(lead.fromName)+'</strong><span>'+esc(lead.fromEmail)+'</span>'+
     '<span style="margin-left:auto;color:var(--ink4)">'+lead.receivedAt+'</span></div></div>'+
-    '<div class="detail-body">'+esc(lead.emailBody||'No email body received.')+'</div>';
+    '<div class="detail-body">'+esc(lead.emailBody||'No body received.')+'</div>';
   renderAI(lead);
 }
+
 function renderAI(lead){
   var score=parseInt(lead.score)||0;
   var urgColor=lead.urgency==='high'?'var(--red)':lead.urgency==='medium'?'#e8963a':'var(--green)';
@@ -227,50 +399,99 @@ function renderAI(lead){
   var flags=lead.flags||'';
   var flagArr=typeof flags==='string'?flags.split(',').filter(function(f){return f.trim();}):[];
   var flagHTML=flagArr.map(function(f){return '<span class="flag">'+esc(f.trim())+'</span>';}).join('');
-  var nextAction=lead.nextAction||'Follow up within 24 hours';
+  var currentStage=stageMap[lead.id]||'new';
+  var stageOptions=STAGES.map(function(s){
+    return '<option value="'+s.id+'"'+(currentStage===s.id?' selected':'')+'>'+s.label+'</option>';
+  }).join('');
+
   document.getElementById('aiPanel').innerHTML=
     '<div class="ai-section">'+
     '<span class="source-badge">Received from Make.com</span>'+
     '<div class="section-lbl">Lead profile</div>'+
-    '<div class="lead-card">'+
-    '<div class="lead-head"><div class="lead-name">'+esc(lead.fromName)+'</div><div class="score-badge">'+score+'/100</div></div>'+
-    '<div class="lead-body">'+
-    '<div class="lead-row"><span class="lk">Type</span><span class="lv">'+cap(lead.leadType||'inquiry')+'</span></div>'+
-    '<div class="lead-row"><span class="lk">Urgency</span><span class="lv" style="color:'+urgColor+'">'+((lead.urgency||'medium').toUpperCase())+'</span></div>'+
-    '<div class="lead-row"><span class="lk">Budget</span><span class="lv">'+esc(lead.budget||'Not stated')+'</span></div>'+
-    '<div class="lead-row"><span class="lk">Timeline</span><span class="lv">'+esc(lead.timeline||'Not stated')+'</span></div>'+
-    '<div class="lead-row"><span class="lk">Need</span><span class="lv muted">'+esc(lead.keyNeed||'')+'</span></div>'+
+    '<div class="profile-card">'+
+    '<div class="profile-head"><div class="profile-name">'+esc(lead.fromName)+'</div><div class="score-badge">'+score+'/100</div></div>'+
+    '<div class="profile-body">'+
+    '<div class="profile-row"><span class="pk">Type</span><span class="pv">'+cap(lead.leadType||'inquiry')+'</span></div>'+
+    '<div class="profile-row"><span class="pk">Urgency</span><span class="pv" style="color:'+urgColor+'">'+((lead.urgency||'medium').toUpperCase())+'</span></div>'+
+    '<div class="profile-row"><span class="pk">Budget</span><span class="pv">'+esc(lead.budget||'Not stated')+'</span></div>'+
+    '<div class="profile-row"><span class="pk">Timeline</span><span class="pv">'+esc(lead.timeline||'Not stated')+'</span></div>'+
+    '<div class="profile-row"><span class="pk">Need</span><span class="pv muted">'+esc(lead.keyNeed||'')+'</span></div>'+
     '<div class="score-track">'+
     '<div class="score-nums"><span>Lead score</span><span>'+score+'/100</span></div>'+
     '<div class="score-bar"><div class="score-fill '+scoreClass+'" style="width:'+Math.min(score,100)+'%"></div></div>'+
-    '</div>'+(flagHTML?'<div class="flags">'+flagHTML+'</div>':'')+
+    '</div>'+(flagHTML?'<div class="flags-wrap">'+flagHTML+'</div>':'')+
     '</div></div></div>'+
+
+    '<div class="ai-section">'+
+    '<div class="section-lbl">Pipeline stage</div>'+
+    '<div class="stage-mover">'+
+    '<div class="stage-mover-label">Move this lead to</div>'+
+    '<select class="stage-select" onchange="moveStage(\''+lead.id+'\',this.value)">'+stageOptions+'</select>'+
+    '</div></div>'+
+
     '<div class="ai-section">'+
     '<div class="section-lbl">Draft reply</div>'+
     '<div class="draft-card">'+
-    '<div class="draft-card-head">'+
-    '<div class="draft-check">&#10003;</div>'+
+    '<div class="draft-head"><div class="draft-check">&#10003;</div>'+
     '<div><div class="draft-title">Draft created — review and send</div>'+
-    '<div class="draft-sub">Saved automatically to your Gmail Drafts folder</div></div>'+
-    '</div>'+
+    '<div class="draft-sub">Saved to your Gmail Drafts automatically</div></div></div>'+
     '<div class="draft-body">'+
-    '<div class="draft-row"><span class="draft-icon">&#9993;</span><span>Personalised reply written by Claude AI</span></div>'+
-    '<div class="draft-row"><span class="draft-icon">&#128065;</span><span>Open Gmail Drafts &rarr; review &rarr; edit if needed &rarr; send</span></div>'+
-    '<div class="draft-row"><span class="draft-icon">&#128274;</span><span>Nothing sent automatically &mdash; you stay in control</span></div>'+
+    '<div class="draft-row"><span style="font-size:14px;margin-right:4px">&#9993;</span><span>Personalised reply written by Claude AI</span></div>'+
+    '<div class="draft-row"><span style="font-size:14px;margin-right:4px">&#128065;</span><span>Open Gmail Drafts &#8594; review &#8594; send</span></div>'+
     '<div class="draft-actions">'+
     '<a href="https://mail.google.com/mail/u/0/#drafts" target="_blank" class="draft-btn draft-btn-primary">Open Gmail Drafts &#8599;</a>'+
-    '<button class="draft-btn draft-btn-secondary" onclick="showToast(\'Check your Gmail Drafts folder\')">Where is it?</button>'+
+    '<button class="draft-btn draft-btn-secondary" onclick="moveStage(\''+lead.id+'\',\'contacted\')">Mark as contacted</button>'+
     '</div></div></div></div>'+
+
     '<div class="ai-section">'+
     '<div class="section-lbl">Next action</div>'+
     '<div class="next-card">'+
     '<div class="next-label">Claude recommends</div>'+
-    '<div class="next-text">'+esc(nextAction)+'</div>'+
+    '<div class="next-text">'+esc(lead.nextAction||'Follow up within 24 hours')+'</div>'+
     '</div></div>';
 }
+
+function moveStage(id,stage){
+  stageMap[id]=stage;
+  saveStages();
+  renderPipeline();
+  var lead=leads.find(function(l){return l.id===id;});
+  if(lead)renderAI(lead);
+  var stageName=STAGES.find(function(s){return s.id===stage;});
+  showToast('Moved to '+(stageName?stageName.label:stage));
+}
+
+/* Drag and drop */
+function dragStart(e,id){
+  dragId=id;
+  setTimeout(function(){
+    var el=document.querySelector('[data-id="'+id+'"]');
+    if(el)el.classList.add('dragging');
+  },0);
+}
+function dragEnd(e){
+  document.querySelectorAll('.lead-card').forEach(function(el){el.classList.remove('dragging');});
+  document.querySelectorAll('.col-body').forEach(function(el){el.classList.remove('drag-over');});
+  dragId=null;
+}
+function dragOver(e){
+  e.preventDefault();
+  e.currentTarget.classList.add('drag-over');
+}
+function dragLeave(e){
+  e.currentTarget.classList.remove('drag-over');
+}
+function drop(e,stage){
+  e.preventDefault();
+  e.currentTarget.classList.remove('drag-over');
+  if(dragId)moveStage(dragId,stage);
+}
+
 function esc(s){if(!s)return '';return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function cap(s){return s?s.charAt(0).toUpperCase()+s.slice(1).replace(/_/g,' '):'';}
 function showToast(msg){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(function(){t.classList.remove('show');},3000);}
+
+loadStages();
 pollLeads();
 setInterval(pollLeads,5000);
 </script>
